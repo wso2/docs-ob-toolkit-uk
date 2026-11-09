@@ -1,75 +1,61 @@
-# WSO2 Open Banking UK Toolkit Documentation
+# docs-ob-toolkit-uk
 
-This repository contains the source code for WSO2 Open Banking Toolkit - UK documentation
+The Open Banking UK Toolkit documentation for Choreo Labs Docs, published at https://choreolabs.com/documentation.
 
-## Prerequisites
+## Write on `docs-v2`
 
-The site is built with [Docusaurus](https://docusaurus.io/) 3. You need [Node.js](https://nodejs.org/) 20 or later and npm.
+Write on `docs-v2`, and open your pull requests to it. That is the content Choreo Labs Docs is built from.
 
-```bash
-$ node --version
-v20.0.0
-```
+The legacy branches keep the old site until it goes offline. Nothing converts them any more: a change made on a legacy branch after its cutover tag does not reach Choreo Labs Docs. Make that change on `docs-v2` too.
 
-## Run project locally (Dev Mode)
+| Legacy branch | Converted up to the tag |
+|---|---|
+| `main` | `docs-v2-cutover/main` |
 
-**Clone the repo**
-
-```bash
-$ git clone https://github.com/wso2/docs-ob-toolkit-uk.git
-```
-
-**Install the dependencies**
+To list the changes made on a legacy branch after its cutover tag:
 
 ```bash
-$ cd docs-ob-toolkit-uk && npm ci
+git fetch origin --tags
+git log --oneline docs-v2-cutover/main..origin/main
 ```
 
-**Start the dev server**
+## Layout
+
+| Branch | Doc space folder | Edition folders |
+|---|---|---|
+| `docs-v2` | `open-banking-uk-toolkit/` | `1.0.0/` (Open Banking UK Toolkit 1.0.0) |
+
+Each Doc space folder holds:
+
+- `docspace.yaml`, the Doc space manifest: its Editions, their order and its menus.
+- One Edition folder per Edition, each with:
+  - `edition.yaml`: which Edition the folder is (Doc space, id, name, variables). The tools read this file, not the folder's name or the branch's name.
+  - `docs/`: the pages. The folders are the menu.
+  - `assets/`: images and downloads.
+  - `redirects.yaml`: pages that moved.
+
+A `next/` folder is the next version, not published yet.
+
+## Preview your change
+
+You need Node.js 22 or later. No login is needed: the tools are the public npm package `@choreolabs/docs`.
 
 ```bash
-$ npm run start
+npx @choreolabs/docs preview <doc space>/<edition folder>
 ```
 
-The site is served at `http://localhost:3000/en/latest/`.
+For example, `npx @choreolabs/docs preview open-banking-uk-toolkit/1.0.0`. It serves the Edition at http://localhost:3000, in the menus of the published site, and reloads when you save.
 
-## Commands
+## Check your change
 
-| Command | What it does |
-| :------ | :----------- |
-| `npm run start` | Dev server with hot reload on port 3000. |
-| `npm run build` | Production build into `build/`. `BASE_URL` selects where the site is mounted (default `/en/latest/`, must look like `/en/<version>/`). |
-| `npm run typecheck` | TypeScript check (`tsc`). |
-| `npm run audit` | Dependency security audit (`audit-ci`), also run in CI. |
+```bash
+npx @choreolabs/docs check <doc space>/<edition folder> --base origin/docs-v2
+```
 
-## Writing content
+It runs the checks a pull request runs. The last line says `Result: pass` or `Result: fail`. Pull requests have no automatic checks yet; they come with the next Platform release.
 
-Pages live in `en/docs/` and stay `.md` files, but Docusaurus compiles them as **MDX**, so the parser is strict:
+## Help
 
-- Write `{` and `<` that are not meant as code or JSX inside backticks or fenced code blocks. Outside code, escape them
-  (`\{`, `\<`) or use a code span, for example `` `<APIM_HOME>` ``. A bare `<APIM_HOME>` is read as a JSX tag and fails the build.
-- Indented code blocks are not supported; use fenced blocks.
-- HTML comments are written `{/* comment */}`, not `<!-- -->`.
-- Callouts use `:::note`, `:::tip`, `:::info`, `:::warning`, `:::caution` or `:::danger` and are closed with `:::`.
-  Collapsible content uses `<details><summary>...</summary>...</details>`.
-- Internal links are relative `.md` paths with an optional anchor. Images live in `en/docs/assets/img/`, and downloadable files in `static/assets/attachments/`.
+`npx @choreolabs/docs help` lists the tasks and the commands; `npx @choreolabs/docs help write-a-page` is the place to start. Agents: see `AGENTS.md`.
 
-`npm run build` reports any page that does not compile.
-
-## Broken links
-
-The site has links and anchors that were already broken in the MkDocs version. They are kept as they were, so
-Docusaurus' `onBrokenLinks`, `onBrokenAnchors` and `onBrokenMarkdownLinks` are set to `warn` rather than `throw`. The
-build prints them. Fix them in the content, and once none are left, switch the three settings to `throw`.
-
-## Deploy
-
-Pushes to `main` run `.github/workflows/deploy.yml`, which builds the site twice (`BASE_URL=/en/latest/` and
-`BASE_URL=/en/1.0.0/`) and publishes the builds to the `gh-pages` branch folders `en/latest` and `en/1.0.0` using
-`JamesIves/github-pages-deploy-action`. The workflow can also be started manually (`workflow_dispatch`). Pull requests
-against `main` and `versions` run `.github/workflows/pr-checks.yml`: `npm ci`, audit, typecheck and build. Workflow actions
-are pinned by commit SHA.
-
-## License
-
-Licenses this source under the Apache License, Version 2.0 ([LICENSE](LICENSE)), You may not use this file except in compliance with the License.
+Licensed under the Apache License 2.0 (`LICENSE`).
